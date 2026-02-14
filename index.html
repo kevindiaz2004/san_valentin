@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para ti ❤️</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#ffe6ee;
+    overflow:hidden;
+}
+
+.container{
+    text-align:center;
+    margin-top:60px;
+    position:relative;
+    z-index:2;
+}
+
+h1{
+    font-size:40px;
+}
+
+.buttons{
+    margin-top:30px;
+}
+
+button{
+    border:none;
+    padding:15px 35px;
+    font-size:22px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+#yesBtn{
+    background:#ff4f7b;
+    color:white;
+    transform:scale(1);
+}
+
+#noBtn{
+    background:#aaa;
+    color:black;
+    transform:scale(1);
+    margin-left:10px;
+}
+
+#mensajeNo{
+    margin-top:15px;
+    font-size:18px;
+    color:#cc0044;
+    display:none;
+}
+
+#resultado{
+    display:none;
+    margin-top:40px;
+}
+
+#texto{
+    max-width:500px;
+    margin:auto;
+    font-size:18px;
+}
+
+#zonaArbol{
+    margin-top:30px;
+    position:relative;
+    height:300px;
+}
+
+.tronco{
+    width:40px;
+    height:110px;
+    background:#8b5a2b;
+    border-radius:10px;
+    margin:auto;
+}
+
+.copa{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:-10px;
+    width:260px;
+    height:200px;
+}
+
+.corazon{
+    position:absolute;
+    color:#ff2f6d;
+    font-size:22px;
+    animation:latir 1.2s infinite alternate;
+}
+
+@keyframes latir{
+    from{transform:scale(1);}
+    to{transform:scale(1.3);}
+}
+
+/* corazones cayendo */
+.lluvia{
+    position:fixed;
+    top:-10px;
+    font-size:20px;
+    animation:caer linear forwards;
+    color:#ff4f7b;
+    z-index:1;
+}
+
+@keyframes caer{
+    to{
+        transform:translateY(110vh);
+        opacity:0;
+    }
+}
+
+/* luces */
+.luz{
+    position:fixed;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+    animation:brillo 4s infinite alternate;
+    pointer-events:none;
+}
+
+@keyframes brillo{
+    from{opacity:0.2;}
+    to{opacity:0.8;}
+}
+
+#contador{
+    margin-top:25px;
+    font-weight:bold;
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>¿Quiere acompañarme usted, bella dama, este 14 de febrero? 💖</h1>
+
+<div class="buttons" id="botones">
+    <button id="yesBtn">Sí</button>
+    <button id="noBtn">No</button>
+</div>
+
+<div id="mensajeNo">¿Ya no me quieres?</div>
+
+<div id="resultado">
+
+<h2>Gracias por seguir conmigo 💘</h2>
+
+<div id="texto">
+Quiero que sepas que te amo mucho, que eres una parte muy importante de mi vida y que cada día contigo es especial para mí.
+</div>
+
+<div id="zonaArbol">
+    <div class="copa" id="copa"></div>
+    <div class="tronco"></div>
+</div>
+
+<div id="contador">⏳ Tiempo juntos: ...</div>
+
+</div>
+
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const resultado = document.getElementById("resultado");
+const botones = document.getElementById("botones");
+const mensajeNo = document.getElementById("mensajeNo");
+const copa = document.getElementById("copa");
+const contador = document.getElementById("contador");
+
+let escalaSi = 1;
+let escalaNo = 1;
+let intervaloContador;
+
+// corazones del árbol
+for(let i=0;i<45;i++){
+    const c = document.createElement("div");
+    c.className="corazon";
+    c.innerHTML="❤️";
+    c.style.left = Math.random()*220 + "px";
+    c.style.top  = Math.random()*160 + "px";
+    c.style.animationDelay = Math.random()*1+"s";
+    copa.appendChild(c);
+}
+
+// botón NO
+noBtn.addEventListener("click",()=>{
+
+    escalaSi += 0.15;
+    escalaNo -= 0.08;
+
+    if(escalaNo < 0.2) escalaNo = 0.2;
+
+    yesBtn.style.transform = `scale(${escalaSi})`;
+    noBtn.style.transform  = `scale(${escalaNo})`;
+
+    mensajeNo.style.display="block";
+});
+
+// botón SÍ
+yesBtn.addEventListener("click",()=>{
+
+    botones.style.display="none";
+    mensajeNo.style.display="none";
+
+    resultado.style.display="block";
+    contador.style.display="block";
+
+    iniciarContador();
+});
+
+// lluvia de corazones
+function crearCorazon(){
+    const h = document.createElement("div");
+    h.className="lluvia";
+    h.innerHTML="💖";
+    h.style.left = Math.random()*100+"vw";
+    h.style.animationDuration = (3+Math.random()*3)+"s";
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),6000);
+}
+setInterval(crearCorazon,250);
+
+// luces
+for(let i=0;i<5;i++){
+    const l = document.createElement("div");
+    l.className="luz";
+    l.style.left = Math.random()*100+"vw";
+    l.style.top = Math.random()*100+"vh";
+    document.body.appendChild(l);
+}
+
+// contador real
+function iniciarContador(){
+
+    clearInterval(intervaloContador);
+
+    // tiempo base: hoy menos 3 años y 3 meses
+    const inicio = new Date();
+    inicio.setFullYear(inicio.getFullYear()-3);
+    inicio.setMonth(inicio.getMonth()-3);
+
+    intervaloContador = setInterval(()=>{
+
+        const ahora = new Date();
+
+        let años = ahora.getFullYear() - inicio.getFullYear();
+        let meses = ahora.getMonth() - inicio.getMonth();
+        let dias = ahora.getDate() - inicio.getDate();
+
+        if(dias < 0){
+            meses--;
+            const temp = new Date(ahora.getFullYear(), ahora.getMonth(), 0);
+            dias += temp.getDate();
+        }
+
+        if(meses < 0){
+            años--;
+            meses += 12;
+        }
+
+        contador.innerHTML = `⏳ Tiempo juntos: ${años} años, ${meses} meses y ${dias} días`;
+
+    },1000);
+}
+</script>
+
+</body>
+</html>
